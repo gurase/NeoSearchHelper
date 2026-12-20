@@ -1,13 +1,13 @@
 // ==UserScript==
 // @name         Neopets - Search Helper
-// @version      1.0.48
+// @version      1.0.48.1
 // @namespace    neopets
 // @description  Adds convenient search icons to many places. On modern Neopets pages, choose and reorder icons via Search Helper in the profile dropdown.
-// @author       diceroll123
+// @author       diceroll123 (Styling Studio DTI links added by gurase)
 // @homepageURL  https://github.com/rneopets/NeoSearchHelper
 // @supportURL   https://github.com/rneopets/NeoSearchHelper/issues
-// @updateURL    https://raw.githubusercontent.com/rneopets/NeoSearchHelper/main/searchhelper.user.js
-// @downloadURL  https://raw.githubusercontent.com/rneopets/NeoSearchHelper/main/searchhelper.user.js
+// @updateURL    https://raw.githubusercontent.com/gurase/NeoSearchHelper/master/searchhelper.user.js
+// @downloadURL  https://raw.githubusercontent.com/gurase/NeoSearchHelper/master/searchhelper.user.js
 // @match        *://*.neopets.com/auctions.phtml*
 // @match        *://*.neopets.com/browseshop.phtml*
 // @match        *://*.neopets.com/closet.phtml*
@@ -132,6 +132,55 @@ const WEARABLE_SHOP_IDS = ["4", "108"];
 
 // SDB grid categories whose items can be worn (grid cards carry no wearable flag)
 const WEARABLE_CATEGORIES = ["Clothes", "Neocash"];
+
+// Styling Studio style items ("tokens") are NC items named "<Style> <Color> <Species>",
+// e.g. "Nostalgic Island Wocky" or "Prismatic Cobalt: Nostalgic Darigan Wocky".
+// Dress to Impress lists them in its Rainbow Pool styles page, filtered by style, color and species.
+const STYLE_SPECIES = [
+    "Acara", "Aisha", "Blumaroo", "Bori", "Bruce", "Buzz", "Chia", "Chomby",
+    "Cybunny", "Draik", "Elephante", "Eyrie", "Flotsam", "Gelert", "Gnorbu",
+    "Grarrl", "Grundo", "Hissi", "Ixi", "Jetsam", "Jubjub", "Kacheek", "Kau",
+    "Kiko", "Koi", "Korbat", "Kougra", "Krawk", "Kyrii", "Lenny", "Lupe",
+    "Lutari", "Meerca", "Moehog", "Mynci", "Nimmo", "Ogrin", "Peophin",
+    "Poogle", "Pteri", "Quiggle", "Ruki", "Scorchio", "Shoyru", "Skeith",
+    "Techo", "Tonu", "Tuskaninny", "Uni", "Usul", "Vandagyre", "Wocky",
+    "Xweetok", "Yurble", "Zafara",
+];
+// DTI colors whose names are more than one word
+const MULTIWORD_STYLE_COLORS = ["25th Anniversary", "Usuki Boy", "Usuki Girl"];
+
+// returns a Dress to Impress styles URL for a Styling Studio item, or null if the name isn't one
+function styleDTILink(item) {
+    const words = $.trim(item).split(/\s+/);
+    if (words.length < 2) {
+        return null;
+    }
+    const species = words.pop();
+    if (!STYLE_SPECIES.some((s) => s.toLowerCase() === species.toLowerCase())) {
+        return null;
+    }
+    const params = [];
+    let rest = words.join(" ");
+    let color = "";
+    const multi = MULTIWORD_STYLE_COLORS.find((c) =>
+        rest.toLowerCase().endsWith(" " + c.toLowerCase()),
+    );
+    if (multi) {
+        color = multi;
+        rest = rest.slice(0, -(multi.length + 1));
+    } else if (words.length >= 2) {
+        color = words[words.length - 1];
+        rest = words.slice(0, -1).join(" ");
+    }
+    if (rest) {
+        params.push(`series=${encodeURIComponent(rest)}`);
+    }
+    if (color) {
+        params.push(`color=${encodeURIComponent(color.toLowerCase())}`);
+    }
+    params.push(`species=${species.toLowerCase()}`);
+    return `https://impress.openneo.net/rainbow-pool/styles?${params.join("&")}`;
+}
 
 const linkmap = {
     // for urls and images for each search type
@@ -338,7 +387,11 @@ function makelinks(item, extras) {
     }
 
     // DTI
-    if (extras.wearable) {
+    const styleLink = extras.cash === true ? styleDTILink(item) : null;
+    if (styleLink) {
+        // Styling Studio style: link to its entry in DTI's Rainbow Pool styles
+        links.dti = combiner("", styleLink, linkmap.dti.img, "dti");
+    } else if (extras.wearable) {
         let link = "https://impress.openneo.net/items?q=%s";
         if (extras.itemid !== -1 && typeof extras.itemid != "undefined") {
             link = `https://impress.openneo.net/items/${extras.itemid}`;
