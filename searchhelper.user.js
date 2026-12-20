@@ -135,7 +135,7 @@ const WEARABLE_CATEGORIES = ["Clothes", "Neocash"];
 
 // Styling Studio style items ("tokens") are NC items named "<Style> <Color> <Species>",
 // e.g. "Nostalgic Island Wocky" or "Prismatic Cobalt: Nostalgic Darigan Wocky".
-// Dress to Impress lists them in its Rainbow Pool styles page, filtered by style, color and species.
+// They aren't flagged as wearable, but Dress to Impress has an item page for each one.
 const STYLE_SPECIES = [
     "Acara",
     "Aisha",
@@ -188,45 +188,21 @@ const STYLE_SPECIES = [
     "Uni",
     "Usul",
     "Vandagyre",
+    "Varwolf",
     "Wocky",
     "Xweetok",
     "Yurble",
     "Zafara",
 ];
-// DTI colors whose names are more than one word
-const MULTIWORD_STYLE_COLORS = ["25th Anniversary", "Usuki Boy", "Usuki Girl"];
 
-// returns a Dress to Impress styles URL for a Styling Studio item, or null if the name isn't one
-function styleDTILink(item) {
+// true if an NC item name looks like a Styling Studio style ("... <Color> <Species>")
+function isStyleItem(item) {
     const words = $.trim(item).split(/\s+/);
-    if (words.length < 2) {
-        return null;
+    if (words.length < 3) {
+        return false;
     }
-    const species = words.pop();
-    if (!STYLE_SPECIES.some((s) => s.toLowerCase() === species.toLowerCase())) {
-        return null;
-    }
-    const params = [];
-    let rest = words.join(" ");
-    let color = "";
-    const multi = MULTIWORD_STYLE_COLORS.find((c) =>
-        rest.toLowerCase().endsWith(" " + c.toLowerCase()),
-    );
-    if (multi) {
-        color = multi;
-        rest = rest.slice(0, -(multi.length + 1));
-    } else if (words.length >= 2) {
-        color = words[words.length - 1];
-        rest = words.slice(0, -1).join(" ");
-    }
-    if (rest) {
-        params.push(`series=${encodeURIComponent(rest)}`);
-    }
-    if (color) {
-        params.push(`color=${encodeURIComponent(color.toLowerCase())}`);
-    }
-    params.push(`species=${species.toLowerCase()}`);
-    return `https://impress.openneo.net/rainbow-pool/styles?${params.join("&")}`;
+    const species = words[words.length - 1].toLowerCase();
+    return STYLE_SPECIES.some((s) => s.toLowerCase() === species);
 }
 
 const linkmap = {
@@ -433,12 +409,8 @@ function makelinks(item, extras) {
         links.closet = combiner(name, linkmap.closet.url, linkmap.closet.img);
     }
 
-    // DTI
-    const styleLink = extras.cash === true ? styleDTILink(item) : null;
-    if (styleLink) {
-        // Styling Studio style: link to its entry in DTI's Rainbow Pool styles
-        links.dti = combiner("", styleLink, linkmap.dti.img, "dti");
-    } else if (extras.wearable) {
+    // DTI (Styling Studio styles too; DTI's search sends an exact name to its item page)
+    if (extras.wearable || (extras.cash === true && isStyleItem(item))) {
         let link = "https://impress.openneo.net/items?q=%s";
         if (extras.itemid !== -1 && typeof extras.itemid != "undefined") {
             link = `https://impress.openneo.net/items/${extras.itemid}`;
