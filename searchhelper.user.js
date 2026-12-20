@@ -195,7 +195,11 @@ const STYLE_SPECIES = [
     "Zafara",
 ];
 
-// true if an NC item name looks like a Styling Studio style ("... <Color> <Species>")
+// a Styling Studio style's description reads "This item gives your pet the ... style of a ..."
+const STYLE_DESC = /gives your pet the .+ style of/i;
+
+// true if an NC item name looks like a Styling Studio style ("... <Color> <Species>"),
+// for pages that don't show the item description
 function isStyleItem(item) {
     const words = $.trim(item).split(/\s+/);
     if (words.length < 3) {
@@ -410,7 +414,11 @@ function makelinks(item, extras) {
     }
 
     // DTI (Styling Studio styles too; DTI's search sends an exact name to its item page)
-    if (extras.wearable || (extras.cash === true && isStyleItem(item))) {
+    const isStyle =
+        typeof extras.style === "boolean"
+            ? extras.style
+            : extras.cash === true && isStyleItem(item);
+    if (extras.wearable || isStyle) {
         let link = "https://impress.openneo.net/items?q=%s";
         if (extras.itemid !== -1 && typeof extras.itemid != "undefined") {
             link = `https://impress.openneo.net/items/${extras.itemid}`;
@@ -984,6 +992,11 @@ if (isBeta) {
                         tradeable:
                             $(element).parent().find(":contains('(no trade)')")
                                 .length === 0,
+                        style: STYLE_DESC.test(
+                            $(element)
+                                .siblings(".item-img")
+                                .attr("data-itemdesc") || "",
+                        ),
                         itemid: -1,
                     };
                     $(element).after(makelinks($(element).text(), extras));
