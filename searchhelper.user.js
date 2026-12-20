@@ -137,14 +137,61 @@ const WEARABLE_CATEGORIES = ["Clothes", "Neocash"];
 // e.g. "Nostalgic Island Wocky" or "Prismatic Cobalt: Nostalgic Darigan Wocky".
 // Dress to Impress lists them in its Rainbow Pool styles page, filtered by style, color and species.
 const STYLE_SPECIES = [
-    "Acara", "Aisha", "Blumaroo", "Bori", "Bruce", "Buzz", "Chia", "Chomby",
-    "Cybunny", "Draik", "Elephante", "Eyrie", "Flotsam", "Gelert", "Gnorbu",
-    "Grarrl", "Grundo", "Hissi", "Ixi", "Jetsam", "Jubjub", "Kacheek", "Kau",
-    "Kiko", "Koi", "Korbat", "Kougra", "Krawk", "Kyrii", "Lenny", "Lupe",
-    "Lutari", "Meerca", "Moehog", "Mynci", "Nimmo", "Ogrin", "Peophin",
-    "Poogle", "Pteri", "Quiggle", "Ruki", "Scorchio", "Shoyru", "Skeith",
-    "Techo", "Tonu", "Tuskaninny", "Uni", "Usul", "Vandagyre", "Wocky",
-    "Xweetok", "Yurble", "Zafara",
+    "Acara",
+    "Aisha",
+    "Blumaroo",
+    "Bori",
+    "Bruce",
+    "Buzz",
+    "Chia",
+    "Chomby",
+    "Cybunny",
+    "Draik",
+    "Elephante",
+    "Eyrie",
+    "Flotsam",
+    "Gelert",
+    "Gnorbu",
+    "Grarrl",
+    "Grundo",
+    "Hissi",
+    "Ixi",
+    "Jetsam",
+    "Jubjub",
+    "Kacheek",
+    "Kau",
+    "Kiko",
+    "Koi",
+    "Korbat",
+    "Kougra",
+    "Krawk",
+    "Kyrii",
+    "Lenny",
+    "Lupe",
+    "Lutari",
+    "Meerca",
+    "Moehog",
+    "Mynci",
+    "Nimmo",
+    "Ogrin",
+    "Peophin",
+    "Poogle",
+    "Pteri",
+    "Quiggle",
+    "Ruki",
+    "Scorchio",
+    "Shoyru",
+    "Skeith",
+    "Techo",
+    "Tonu",
+    "Tuskaninny",
+    "Uni",
+    "Usul",
+    "Vandagyre",
+    "Wocky",
+    "Xweetok",
+    "Yurble",
+    "Zafara",
 ];
 // DTI colors whose names are more than one word
 const MULTIWORD_STYLE_COLORS = ["25th Anniversary", "Usuki Boy", "Usuki Girl"];
@@ -994,7 +1041,11 @@ if (isBeta) {
     if (inPath("/winter/snowfaerie")) {
         genericQuest();
         $(document).ajaxSuccess(genericQuest);
-        $(document).on("click", ".sf-item-reroll, #sf-reroll-all", genericQuest);
+        $(document).on(
+            "click",
+            ".sf-item-reroll, #sf-reroll-all",
+            genericQuest,
+        );
     }
 
     // Esophagor
